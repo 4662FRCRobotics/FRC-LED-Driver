@@ -11,9 +11,7 @@ import edu.wpi.first.wpilibj.SerialPort;
 public class LEDControl {
 
   private SerialPort serialOut = new SerialPort(9600, SerialPort.Port.kUSB1);
-  String prvAllianceColor = "";
-  String prvRobotState = "";
-  String prvRobotMode = "";
+
   String m_curLEDParm = "";
   String m_prvLEDParm = "";
 
@@ -24,7 +22,7 @@ public class LEDControl {
   public void periodic() {
     // This method will be called once per scheduler run
 
-    // reduce rate?  not every cycle
+    // reduce rate? not every cycle
     m_curLEDParm = getLEDParm();
 
     serialOut.writeString(m_curLEDParm);
@@ -32,19 +30,26 @@ public class LEDControl {
   }
 
   public void simulationPeriodic() {
-    
+
     m_curLEDParm = getLEDParm();
 
-    if (m_curLEDParm != m_prvLEDParm) {
-      System.out.println(m_curLEDParm);
+    if (!m_curLEDParm.equals(m_prvLEDParm)) {
+      System.out.println(m_curLEDParm + "/" + m_prvLEDParm);
+      m_prvLEDParm = m_curLEDParm;
     }
-
-    m_prvLEDParm = m_curLEDParm;
 
   }
 
   private String getLEDParm() {
-    String ledParm = getAlliance() + "," + getRobotState() + "," + getRobotMode();
+    // String ledParm = getAlliance() + "," + getRobotState() + "," +
+    // getRobotMode();
+    String ledParm = getAlliance()
+        + getBoolChar(RobotState.isDisabled())
+        + getBoolChar(RobotState.isEnabled())
+        + getBoolChar(RobotState.isEStopped())
+        + getBoolChar(RobotState.isAutonomous())
+        + getBoolChar(RobotState.isTeleop())
+        + getBoolChar(RobotState.isTest());
     return ledParm;
   }
 
@@ -52,52 +57,24 @@ public class LEDControl {
 
     // 2027 change to MatchState.getAlliznce
 
-    String allianceColor = "UNK";
+    String allianceColor = "U";
     var alliance = DriverStation.getAlliance();
     if (alliance.isPresent()) {
       if (alliance.get() == DriverStation.Alliance.Red) {
-        allianceColor = "RED";
+        allianceColor = "R";
       } else {
-        allianceColor = "BLU";
+        allianceColor = "B";
       }
     }
     return allianceColor;
   }
 
-  private String getRobotState() {
-    String robotState = "UNK";
-    if (RobotState.isDisabled()) {
-      robotState = "DIS";
+  private String getBoolChar(boolean stateBool) {
+    if (stateBool) {
+      return "T";
     } else {
-      if (RobotState.isEnabled()) {
-        robotState = "ENA";
-      } else {
-        if (RobotState.isEStopped()) {
-          robotState = "STP";
-        }
-      }
+      return "F";
     }
-    return robotState;
   }
 
-  private String getRobotMode() {
-    String robotMode = "UNK";
-    if (RobotState.isAutonomous()) {
-      robotMode = "AUT";
-    } else {
-      if (RobotState.isTeleop()) {
-        robotMode = "TEL";
-      } else {
-        if (RobotState.isTest()) { // 2027 becomes Utility mode
-          robotMode = "TST";
-        } else {
-          if (RobotState.isEStopped()) {
-            robotMode = "STP";
-          }
-        }
-      }
-    }
-
-    return robotMode;
-  }
 }
