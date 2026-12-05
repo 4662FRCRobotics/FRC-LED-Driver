@@ -10,13 +10,18 @@ import edu.wpi.first.wpilibj.SerialPort;
 
 public class LEDControl {
 
-  private SerialPort serialOut = new SerialPort(9600, SerialPort.Port.kUSB1);
-
+  //private SerialPort serialOut = new SerialPort(9600,SerialPort.Port.kUSB);
+  private SerialPort serialOut; 
   String m_curLEDParm = "";
   String m_prvLEDParm = "";
 
   /** Creates a new LEDControl. */
   public LEDControl() {
+   /* try {*/
+      serialOut = new SerialPort(9600,SerialPort.Port.kUSB);
+    /*} catch (Exception e) {
+      // TODO: handle exception
+    */
   }
 
   public void periodic() {
@@ -25,7 +30,13 @@ public class LEDControl {
     // reduce rate? not every cycle
     m_curLEDParm = getLEDParm();
 
-    serialOut.writeString(m_curLEDParm);
+    if (!m_curLEDParm.equals(m_prvLEDParm)) {
+      System.out.println(m_curLEDParm + "/" + m_prvLEDParm);
+      serialOut.writeString(m_curLEDParm);
+      m_prvLEDParm = m_curLEDParm;
+    }
+
+ 
 
   }
 
