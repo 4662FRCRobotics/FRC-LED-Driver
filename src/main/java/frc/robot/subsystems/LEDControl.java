@@ -17,11 +17,16 @@ public class LEDControl {
 
   /** Creates a new LEDControl. */
   public LEDControl() {
-   /* try {*/
+    setArduinoPort();
+  }
+
+  private void setArduinoPort() {
+    try {
       serialOut = new SerialPort(9600,SerialPort.Port.kUSB);
-    /*} catch (Exception e) {
-      // TODO: handle exception
-    */
+      System.out.println("assign serialOut");
+    } catch (Exception e) {
+      System.out.println("Failed serialOut with " + e);
+    }
   }
 
   public void periodic() {
